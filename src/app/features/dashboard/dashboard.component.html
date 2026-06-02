@@ -1,0 +1,109 @@
+<main class="dashboard" *ngIf="viewModel$ | async as vm">
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">Aviation operations control</p>
+      <h1>Flight Tracking Dashboard</h1>
+    </div>
+    <div class="topbar__meta" aria-label="Current operations cycle">
+      <span>Live Ops</span>
+      <strong>North America Network</strong>
+    </div>
+  </header>
+
+  <section class="kpis" aria-label="Flight operations metrics">
+    <article class="kpi">
+      <span>Total Flights</span>
+      <strong>{{ vm.kpis.total }}</strong>
+    </article>
+    <article class="kpi kpi--active">
+      <span>Active Flights</span>
+      <strong>{{ vm.kpis.active }}</strong>
+    </article>
+    <article class="kpi kpi--delayed">
+      <span>Delayed Flights</span>
+      <strong>{{ vm.kpis.delayed }}</strong>
+    </article>
+    <article class="kpi kpi--arrived">
+      <span>Arrived Flights</span>
+      <strong>{{ vm.kpis.arrived }}</strong>
+    </article>
+  </section>
+
+  <section class="workspace">
+    <div class="map-area">
+      <app-flight-map
+        [flights]="vm.flights"
+        [selectedFlight]="vm.selectedFlight"
+        (flightSelected)="selectFlight($event)"
+      ></app-flight-map>
+    </div>
+
+    <aside class="side-panel" aria-label="Flight search and details">
+      <form class="filters" [formGroup]="filtersForm" aria-label="Flight filters">
+        <div class="filters__header">
+          <div>
+            <p class="eyebrow">Search and filters</p>
+            <h2>Operations Queue</h2>
+          </div>
+          <button type="button" class="ghost-button" (click)="resetFilters()">Reset</button>
+        </div>
+
+        <label>
+          <span>Callsign</span>
+          <input type="search" formControlName="callsign" placeholder="Search AAL184" />
+        </label>
+
+        <div class="filter-grid">
+          <label>
+            <span>Status</span>
+            <select formControlName="status">
+              <option *ngFor="let status of statusOptions" [value]="status">{{ status }}</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Origin</span>
+            <select formControlName="origin">
+              <option *ngFor="let origin of vm.originOptions" [value]="origin">{{ origin }}</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Destination</span>
+            <select formControlName="destination">
+              <option *ngFor="let destination of vm.destinationOptions" [value]="destination">
+                {{ destination }}
+              </option>
+            </select>
+          </label>
+        </div>
+      </form>
+
+      <app-flight-details [flight]="vm.selectedFlight"></app-flight-details>
+
+      <section class="flight-list" aria-label="Filtered flights">
+        <div class="flight-list__header">
+          <h2>Filtered Flights</h2>
+          <span>{{ vm.flights.length }} visible</span>
+        </div>
+
+        <button
+          type="button"
+          class="flight-row"
+          *ngFor="let flight of vm.flights; trackBy: trackByFlightId"
+          [class.flight-row--selected]="vm.selectedFlight?.id === flight.id"
+          (click)="selectFlight(flight)"
+        >
+          <span class="flight-row__main">
+            <strong>{{ flight.flightNumber }}</strong>
+            <small>{{ flight.callsign }}</small>
+          </span>
+          <span class="flight-row__route">{{ flight.origin.code }} → {{ flight.destination.code }}</span>
+          <span class="flight-row__status" [class]="'flight-row__status status-' + flight.status.toLowerCase()">
+            {{ flight.status }}
+          </span>
+        </button>
+      </section>
+    </aside>
+  </section>
+</main>

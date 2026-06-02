@@ -1,0 +1,70 @@
+<aside class="details" aria-label="Selected flight details">
+  <ng-container *ngIf="flight; else emptyState">
+    <div class="details__header">
+      <div>
+        <span class="eyebrow">Selected flight</span>
+        <h2>{{ flight.flightNumber }}</h2>
+      </div>
+      <span class="status" [class]="'status status--' + flight.status.toLowerCase()">
+        {{ flight.status }}
+      </span>
+    </div>
+
+    <div class="route">
+      <div>
+        <strong>{{ flight.origin.code }}</strong>
+        <span>{{ flight.origin.city }}</span>
+      </div>
+      <div class="route__line" aria-hidden="true"></div>
+      <div>
+        <strong>{{ flight.destination.code }}</strong>
+        <span>{{ flight.destination.city }}</span>
+      </div>
+    </div>
+
+    <dl class="detail-grid">
+      <div>
+        <dt>Callsign</dt>
+        <dd>{{ flight.callsign }}</dd>
+      </div>
+      <div>
+        <dt>Aircraft Type</dt>
+        <dd>{{ flight.aircraftType }}</dd>
+      </div>
+      <div>
+        <dt>Origin</dt>
+        <dd>{{ flight.origin.name }}</dd>
+      </div>
+      <div>
+        <dt>Destination</dt>
+        <dd>{{ flight.destination.name }}</dd>
+      </div>
+      <div>
+        <dt>Estimated Departure</dt>
+        <dd>{{ flight.estimatedDepartureTime }}</dd>
+      </div>
+      <div>
+        <dt>Estimated Arrival</dt>
+        <dd>{{ flight.estimatedArrivalTime }}</dd>
+      </div>
+    </dl>
+
+    <div class="progress" aria-label="Route progress">
+      <div class="progress__top">
+        <span>Route progress</span>
+        <strong>{{ flight.progress * 100 | number: '1.0-0' }}%</strong>
+      </div>
+      <div class="progress__track">
+        <span [style.width.%]="flight.progress * 100"></span>
+      </div>
+    </div>
+  </ng-container>
+
+  <ng-template #emptyState>
+    <div class="empty">
+      <span class="eyebrow">Selected flight</span>
+      <h2>No flight selected</h2>
+      <p>Select a flight from the map or operations list.</p>
+    </div>
+  </ng-template>
+</aside>
